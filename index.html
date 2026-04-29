@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel Noir Adventure - 2D Engine</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="gameCanvas"></canvas>
+        <div id="clock">06:00</div>
+        <div id="player-visual" class="character">
+            <div class="upper-part">
+                <div class="head">
+                    <div class="hair"></div>
+                </div>
+                <div class="torso"></div>
+            </div>
+            <div class="leg leg-l"><div class="foot"></div></div>
+            <div class="leg leg-r"><div class="foot"></div></div>
+        </div>
+        <div id="ui">Use A, D para mover | W para pular | S para agachar</div>
+    </div>
+    <script src="game-db.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

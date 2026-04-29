@@ -1,0 +1,958 @@
+body {
+    margin: 0;
+    padding: 0;
+    background: #050505;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    font-family: 'Courier New', Courier, monospace;
+}
+
+/* --- Sistema de Menus --- */
+#menu-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #0a0a0a;
+    z-index: 2000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+}
+
+.menu-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    background: #1a1a1a;
+    padding: 40px;
+    border: 4px solid #444;
+    border-radius: 8px;
+    max-width: 500px;
+    width: 90%;
+}
+
+.menu-screen.active { display: flex; }
+
+.btn-menu {
+    padding: 12px 30px;
+    background: #4CAF50;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 18px;
+    width: 100%;
+    transition: background 0.2s;
+}
+
+.btn-menu:hover { background: #66bb6a; }
+.btn-menu.secondary { background: #5c6bc0; }
+.btn-menu.back { background: #e53935; margin-top: 10px; }
+
+/* Customização do Avatar */
+.custom-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.color-sq {
+    width: 30px;
+    height: 30px;
+    border: 2px solid #fff;
+    cursor: pointer;
+}
+
+.option-row {
+    width: 100%;
+    margin-bottom: 15px;
+}
+
+.option-label {
+    font-size: 14px;
+    color: #aaa;
+    margin-bottom: 5px;
+    display: block;
+}
+
+.avatar-preview {
+    width: 100px;
+    height: 120px;
+    position: relative;
+    background: #222;
+    border: 2px solid #333;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.avatar-preview .character {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    transform: scale(1.5);
+}
+
+/* Inputs de Conta */
+.account-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+}
+
+.account-form input {
+    padding: 10px;
+    background: #222;
+    border: 1px solid #444;
+    color: white;
+    font-family: inherit;
+}
+
+/* --- Sistema de Inventário --- */
+#inventory-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(20, 20, 20, 0.95);
+    border: 4px solid #444;
+    padding: 20px;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    z-index: 1500;
+    border-radius: 8px;
+}
+
+#inventory-overlay.active { display: flex; }
+
+.inventory-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+    width: 100%;
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 8px;
+    background: #333;
+    color: #888;
+    border: 2px solid #444;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.tab-btn.active {
+    background: #4CAF50;
+    color: white;
+    border-color: #66bb6a;
+}
+
+.crafting-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.craft-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #222;
+    padding: 10px;
+    border: 1px solid #444;
+    border-radius: 4px;
+}
+
+.btn-craft {
+    padding: 5px 10px;
+    background: #5c6bc0;
+    color: white;
+    border: none;
+    cursor: pointer;
+    border-radius: 3px;
+}
+
+.btn-craft:disabled {
+    background: #333;
+    color: #666;
+    cursor: not-allowed;
+}
+
+.inventory-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.inventory-slot {
+    width: 60px;
+    height: 60px;
+    background: #333;
+    border: 2px solid #555;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.inventory-slot.equipped {
+    border-color: #4CAF50;
+    background: #1B5E20;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+}
+
+.slot-item { font-size: 24px; }
+.slot-count { position: absolute; bottom: 2px; right: 5px; font-size: 12px; font-weight: bold; }
+
+/* Tela de Morte */
+#death-screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(50, 50, 50, 0.8);
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    color: white;
+}
+
+.game-over-active #game-container {
+    filter: grayscale(1) brightness(0.7);
+}
+
+#game-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+}
+
+canvas {
+    /* background: #87CEEB; /* Cor de fallback pro céu - agora controlado via JS */
+    display: block;
+    image-rendering: pixelated; /* Mantém os pixels nítidos */
+}
+
+#ui {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    color: white;
+    background: rgba(0,0,0,0.5);
+    padding: 5px 15px;
+    font-size: 12px;
+    pointer-events: none;
+}
+
+#clock {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    color: #FFEB3B;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 10px 20px;
+    border: 3px solid #FFEB3B;
+    font-size: 24px;
+    font-weight: bold;
+    text-shadow: 2px 2px 0px #000;
+}
+
+/* --- Sistema de Vida (Corações) --- */
+#health-bar {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    display: flex;
+    gap: 5px;
+    z-index: 100;
+}
+
+.heart {
+    width: 24px;
+    height: 24px;
+    background: #444; /* Cor do coração vazio */
+    position: relative;
+    clip-path: polygon(50% 15%, 80% 0%, 100% 20%, 100% 50%, 50% 100%, 0% 50%, 0% 20%, 20% 0%);
+}
+
+.heart-fill {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    background: #ff0000;
+    transition: height 0.2s;
+}
+
+/* --- Novo Personagem Pixel Art (Escala: 1px = 3px) --- */
+:root {
+    --p-size: 3px;
+    --color-skin: #C2D9C2;
+    --color-hair: #8A5A71;
+    --color-shirt: #7A9BA3;
+    --color-pants: #5B6D8A;
+    --color-shoes: #3B3345;
+    --h-torso: 8;
+    --h-legs: 8;
+    --h-arms: 10;
+}
+
+.character {
+    position: absolute;
+    width: calc(var(--p-size) * 12);
+    height: calc(var(--p-size) * (8 + var(--h-torso) + var(--h-legs))); 
+    z-index: 10;
+    image-rendering: pixelated;
+    will-change: top, left;
+    filter: brightness(var(--brightness, 1));
+}
+
+.upper-part {
+    position: absolute;
+    width: 100%;
+    height: calc(var(--p-size) * (7 + var(--h-torso)));
+    transition: transform 0.1s;
+    z-index: 2; /* Sobrepõe as pernas */
+}
+
+.head {
+    position: absolute;
+    width: calc(var(--p-size) * 6);
+    height: calc(var(--p-size) * 5);
+    background: var(--color-skin);
+    left: calc(var(--p-size) * 3); /* Centralizado no container de 12px */
+    top: calc(var(--p-size) * 2);
+}
+
+.hair {
+    position: absolute;
+    top: calc(var(--p-size) * -2);
+    left: 0;
+    width: 100%; /* Cobre a cabeça toda */
+    height: calc(var(--p-size) * 2);
+    background: var(--color-hair);
+    /* Topete simétrico de 2px (dois pixels de 1x1) */
+    box-shadow: calc(var(--p-size) * 1) calc(var(--p-size) * -1) 0 var(--color-hair),
+                calc(var(--p-size) * 2) calc(var(--p-size) * -1) 0 var(--color-hair);
+}
+
+.torso {
+    position: absolute;
+    width: calc(var(--p-size) * 8);
+    height: calc(var(--p-size) * var(--h-torso));
+    background: var(--color-shirt);
+    left: calc(var(--p-size) * 2);
+    top: calc(var(--p-size) * 7); /* Posição abaixo da cabeça */
+    position: relative; /* Para posicionar os braços */
+}
+
+/* Braços usando ::before e ::after para controle preciso */
+.torso::before, .torso::after {
+    content: '';
+    position: absolute;
+    width: calc(var(--p-size) * 2); /* Braços mais grossos */
+    height: calc(var(--p-size) * var(--h-arms));
+    background: var(--color-skin);
+    top: 0; /* Começa no topo do torso */
+}
+
+.torso::before { /* Braço esquerdo */
+    left: calc(var(--p-size) * -2);
+}
+
+.torso::after { /* Braço direito */
+    left: calc(var(--p-size) * 8);
+}
+
+/* Braço levantado ao equipar item */
+.character.holding-item .torso::after {
+    transform: rotate(-30deg);
+    transform-origin: top left;
+}
+
+/* Braços de Zumbi (Ambos para frente) */
+.character.zombie .torso::before, 
+.character.zombie .torso::after {
+    transform: rotate(-90deg) !important;
+    transform-origin: top center;
+}
+
+/* Manchas de sangue para zumbis */
+.character.zombie .torso {
+    background-image: radial-gradient(circle at 20% 30%, rgba(139, 0, 0, 0.8) 2px, transparent 2px),
+                      radial-gradient(circle at 70% 60%, rgba(139, 0, 0, 0.8) 3px, transparent 3px),
+                      radial-gradient(circle at 40% 10%, rgba(139, 0, 0, 0.8) 2px, transparent 2px);
+}
+
+/* Animação de Soco */
+.punching .torso::after {
+    animation: punch-arm 0.2s forwards;
+}
+
+/* Estilos de Cabelo Adicionais */
+.hair-spike { box-shadow: 0 calc(var(--p-size) * -3) 0 var(--color-hair); }
+.hair-bowl { height: calc(var(--p-size) * 4); border-radius: 0 0 10px 10px; }
+.hair-ponytail::after { content: ''; position: absolute; right: -5px; top: 0; width: 5px; height: 15px; background: inherit; }
+.hair-afro { border-radius: 50% 50% 0 0; width: 120% !important; left: -10% !important; }
+.hair-messy { clip-path: polygon(0% 100%, 0% 20%, 20% 0%, 40% 30%, 60% 0%, 80% 30%, 100% 0%, 100% 100%); }
+.hair-side { border-left: 5px solid rgba(0,0,0,0.2); }
+
+/* Gesticulação (Conversa) */
+.talking .torso::after {
+    animation: gesture 0.5s infinite alternate;
+}
+
+@keyframes gesture {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(-30deg); transform-origin: top left; }
+}
+
+@keyframes punch-arm {
+    0% { transform: rotate(0deg); }
+    50% { transform: rotate(-90deg); transform-origin: top left; width: calc(var(--p-size) * 4); }
+    100% { transform: rotate(0deg); }
+}
+
+.hand-item-canvas {
+    position: absolute;
+    /* Centralizado no braço direito (o braço está em left: 8px, largura 2px, então centro é 9px) */
+    left: calc(var(--p-size) * 9);
+    /* O topo do canvas é ajustado para que o FUNDO da matriz (pixel 16) encontre a MÃO (altura h-arms) */
+    top: calc(var(--p-size) * (var(--h-arms) - 16));
+    pointer-events: none;
+    z-index: 5;
+    /* IMPORTANTE: O pivô de rotação deve ser o OMBRO (y=0 do torso) */
+    /* Como o canvas está deslocado para cima, o ombro está em (16 - h-arms) dentro dele */
+    transform-origin: center calc(var(--p-size) * (16 - var(--h-arms)));
+    transform: rotate(0deg);
+    transition: transform 0.1s;
+}
+
+.character.holding-item .hand-item-canvas {
+    /* Segue exatamente a mesma rotação do braço direito */
+    transform: rotate(-30deg);
+}
+
+/* Sincroniza o item com a animação de soco/ataque */
+.punching .hand-item-canvas {
+    animation: punch-arm 0.2s forwards;
+}
+
+/* Efeito de Dano (Filtro Vermelho) - Reforçado */
+.hit-flash {
+    filter: brightness(1.5) sepia(1) hue-rotate(-50deg) saturate(10) !important;
+}
+
+/* Animação de Morte */
+.character.dead {
+    filter: grayscale(0.8) brightness(0.4) !important;
+    pointer-events: none;
+    /* Rotaciona o corpo inteiro 90 graus e ajusta a altura para tocar o chão */
+    transform: rotate(90deg) translateY(calc(var(--p-size) * 3));
+    transform-origin: bottom center;
+    transition: transform 0.5s ease-out;
+}
+
+.character.dead.facing-left {
+    /* Mantém a escala negativa para NPCs que morrem virados para a esquerda */
+    transform: scaleX(-1) rotate(90deg) translateY(calc(var(--p-size) * 3));
+}
+
+.leg {
+    position: absolute;
+    width: calc(var(--p-size) * 2);
+    height: calc(var(--p-size) * var(--h-legs));
+    background: var(--color-pants);
+    top: calc(var(--p-size) * (7 + var(--h-torso))); 
+    z-index: 1;
+}
+
+.leg-l { left: calc(var(--p-size) * 3); }
+.leg-r { left: calc(var(--p-size) * 7); }
+
+.foot {
+    position: absolute;
+    width: calc(var(--p-size) * 3);
+    height: var(--p-size);
+    background: var(--color-shoes);
+    bottom: calc(var(--p-size) * -1);
+    left: 0;
+}
+
+/* Direção */
+.character.facing-left { transform: scaleX(-1); }
+
+/* Tipos de Cabelo */
+.hair-long { height: calc(var(--p-size) * 5) !important; top: calc(var(--p-size) * -3) !important; }
+.hair-bald { display: none; }
+.hair-mohawk { width: calc(var(--p-size) * 2) !important; left: calc(var(--p-size) * 2) !important; }
+.hair-short { height: calc(var(--p-size) * 2); }
+/* Novos Masculinos */
+.hair-flat { height: calc(var(--p-size) * 3); top: calc(var(--p-size) * -3); width: 100%; border-radius: 0; }
+.hair-military { height: var(--p-size); top: calc(var(--p-size) * -1); width: 100%; }
+
+/* Novos Masculinos */
+.hair-undercut { width: 80%; left: 10%; height: calc(var(--p-size) * 2); top: calc(var(--p-size) * -2); }
+.hair-pompadour { height: calc(var(--p-size) * 4); top: calc(var(--p-size) * -4); border-radius: 5px 5px 0 0; }
+.hair-slicked { height: var(--p-size); top: calc(var(--p-size) * -1); width: 110%; left: -5%; }
+.hair-surfer { width: 120%; left: -10%; height: calc(var(--p-size) * 4); clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 85% 85%, 70% 100%, 50% 80%, 30% 100%, 0% 85%); }
+.hair-dreads { height: var(--p-size); box-shadow: 0 calc(var(--p-size) * 2) 0 var(--color-hair), 0 calc(var(--p-size) * 4) 0 var(--color-hair); }
+.hair-topknot::after { content: ''; position: absolute; top: calc(var(--p-size) * -3); left: 25%; width: 50%; height: calc(var(--p-size) * 3); background: inherit; border-radius: 50%; }
+.hair-buzz { opacity: 0.6; height: calc(var(--p-size) * 1); top: calc(var(--p-size) * -1); }
+.hair-shaggy { width: 130%; left: -15%; height: calc(var(--p-size) * 5); clip-path: polygon(10% 0%, 90% 0%, 100% 100%, 0% 100%); }
+.hair-mullet::after { content: ''; position: absolute; top: 100%; left: 0; width: 100%; height: calc(var(--p-size) * 6); background: inherit; }
+.hair-monk { background: transparent !important; border: calc(var(--p-size) * 1) solid var(--color-hair); border-top: none; height: calc(var(--p-size) * 5); }
+
+/* Novos Femininos */
+.hair-pixie { height: calc(var(--p-size) * 2); border-radius: 50% 50% 0 0; }
+.hair-fringe { height: calc(var(--p-size) * 4); }
+.hair-fringe::after { content: ''; position: absolute; top: 100%; left: 0; width: 100%; height: calc(var(--p-size) * 2); background: inherit; clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%); }
+.hair-beehive { height: calc(var(--p-size) * 7); top: calc(var(--p-size) * -7); border-radius: 50% 50% 0 0; }
+.hair-side-braid::after { content: ''; position: absolute; top: 0; left: 100%; width: calc(var(--p-size) * 2); height: calc(var(--p-size) * 10); background: inherit; clip-path: circle(50% at 50% 10%); }
+.hair-double-bun::before, .hair-double-bun::after { 
+    content: ''; position: absolute; top: calc(var(--p-size) * -4); width: calc(var(--p-size) * 4); height: calc(var(--p-size) * 4); background: inherit; border-radius: 50%;
+}
+.hair-double-bun::before { left: -20%; }
+.hair-double-bun::after { right: -20%; }
+.hair-half-up { height: calc(var(--p-size) * 8); }
+.hair-half-up::after { content: ''; position: absolute; top: calc(var(--p-size) * -3); left: 20%; width: 60%; height: calc(var(--p-size) * 3); background: inherit; border-radius: 50%; }
+.hair-asymmetric { height: calc(var(--p-size) * 4); clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 60%); }
+.hair-mohawk-f { width: calc(var(--p-size) * 2) !important; left: calc(var(--p-size) * 2) !important; height: calc(var(--p-size) * 6); top: calc(var(--p-size) * -6) !important; }
+.hair-crown-braid { border-top: calc(var(--p-size) * 2) double rgba(0,0,0,0.3); height: calc(var(--p-size) * 3); }
+.hair-bald-f { display: none; }
+
+/* --- CABELOS SIMPLIFICADOS --- */
+
+/* Por Cima do Ombro */
+.hair-shoulder { 
+    height: calc(var(--p-size) * 4);
+    top: calc(var(--p-size) * -3);
+    box-shadow: 
+        calc(var(--p-size) * 1) calc(var(--p-size) * -1) 0 var(--color-hair),
+        calc(var(--p-size) * 2) calc(var(--p-size) * -1) 0 var(--color-hair);
+}
+
+/* Novos Femininos */
+.hair-braids::before, .hair-braids::after {
+    content: ''; position: absolute; width: calc(var(--p-size) * 2); height: calc(var(--p-size) * 6);
+    background: inherit; top: calc(var(--p-size) * 3);
+}
+.hair-braids::before { left: calc(var(--p-size) * -1); }
+.hair-braids::after { right: calc(var(--p-size) * -1); }
+
+.hair-pigtails::before, .hair-pigtails::after {
+    content: ''; position: absolute; width: calc(var(--p-size) * 3); height: calc(var(--p-size) * 3);
+    background: inherit; border-radius: 50%; top: calc(var(--p-size) * -1);
+}
+.hair-pigtails::before { left: calc(var(--p-size) * -2); }
+.hair-pigtails::after { right: calc(var(--p-size) * -2); }
+
+.hair-bob { height: calc(var(--p-size) * 5); width: 110%; left: -5%; border-radius: 0 0 4px 4px; }
+.hair-curly { height: calc(var(--p-size) * 5); width: 120%; left: -10%; border-radius: 10px; }
+.hair-waves { height: calc(var(--p-size) * 6); width: 110%; left: -5%; clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 80% 80%, 60% 100%, 40% 80%, 20% 100%, 0% 80%); }
+.hair-ribbon::before {
+    content: ''; position: absolute; width: calc(var(--p-size) * 4); height: calc(var(--p-size) * 2);
+    background: #ff5252; top: calc(var(--p-size) * -2); left: calc(var(--p-size) * 1); border-radius: 2px;
+}
+
+/* Coque */
+.hair-bun { 
+    height: calc(var(--p-size) * 2);
+}
+
+.hair-bun::after {
+    content: '';
+    position: absolute;
+    width: calc(var(--p-size) * 4);
+    height: calc(var(--p-size) * 4);
+    background: var(--color-hair);
+    border-radius: 50%;
+    left: calc(var(--p-size) * -1);
+    top: calc(var(--p-size) * -5);
+}
+
+/* Rabo de Cavalo Simples */
+.hair-ponytail { 
+    height: calc(var(--p-size) * 2);
+}
+
+.hair-ponytail::after {
+    content: '';
+    position: absolute;
+    width: calc(var(--p-size) * 2);
+    height: calc(var(--p-size) * 8);
+    background: var(--color-hair);
+    right: calc(var(--p-size) * -1);
+    top: calc(var(--p-size) * 1);
+    transform: rotate(-15deg);
+    transform-origin: top center;
+}
+
+/* --- SISTEMA DE VESTIDO (FEMININO) --- */
+
+/* Vestido - Substitui calça quando é female */
+.character.female .leg {
+    background: var(--color-skin);
+}
+
+.character.female .torso {
+    background: var(--color-dress);
+    width: calc(var(--p-size) * 10); /* Vestido mais largo */
+    height: calc(var(--p-size) * (var(--h-torso) + 4)); /* Camisa mais comprida (vestido) */
+    left: calc(var(--p-size) * 1);
+}
+
+.character.female .upper-part {
+    z-index: 5; /* Garante que o vestido sobreponha as pernas */
+}
+
+.character.female .torso::after {
+    left: calc(var(--p-size) * 10); /* Ajusta braço para torso largo */
+}
+
+.character.female .hand-item-canvas {
+    left: calc(var(--p-size) * 11); /* Ajusta item para braço largo */
+}
+
+/* Padrões de Vestido */
+.character.female.flowers .torso {
+    background-image: 
+        radial-gradient(circle at 20% 30%, #ffeb3b 2px, transparent 2px),
+        radial-gradient(circle at 70% 20%, #ff4081 2px, transparent 2px),
+        radial-gradient(circle at 40% 60%, #ba68c8 2px, transparent 2px),
+        radial-gradient(circle at 80% 80%, #4caf50 2px, transparent 2px);
+    background-size: 15px 15px;
+}
+
+.character.female.dots .torso {
+    background-image: radial-gradient(circle, rgba(0,0,0,0.2) 30%, transparent 30%);
+    background-size: 6px 6px;
+}
+
+.character.female.stripes .torso {
+    background-image: repeating-linear-gradient(90deg, 
+        var(--color-dress) 0px,
+        var(--color-dress) 3px,
+        rgba(0,0,0,0.2) 3px,
+        rgba(0,0,0,0.2) 4px);
+}
+
+/* --- VARIAÇÕES DE NPCS --- */
+.npc-villager-1 {
+    --color-skin: #D2B48C;
+    --color-hair: #4B2511;
+    --color-shirt: #5D4037;
+    --h-torso: 6; /* Mais baixo */
+    --h-legs: 6;
+    --h-arms: 8;
+}
+
+.npc-guard {
+    --color-skin: #C2D9C2;
+    --color-hair: #333;
+    --color-shirt: #455A64;
+    --h-torso: 10; /* Mais alto */
+    --h-legs: 10;
+    --h-arms: 12;
+}
+
+.npc-elder {
+    --color-skin: #E0E0E0;
+    --color-hair: #FFFFFF;
+    --color-shirt: #2E7D32;
+    --h-torso: 8;
+    --h-legs: 8;
+    --h-arms: 10;
+}
+
+/* --- ANIMAÇÕES RÍGIDAS --- */
+
+/* IDLE: O bloco superior desce 1px, pernas fixas */
+.character.idle .upper-part { animation: idle-body 0.6s infinite alternate ease-in-out; }
+@keyframes idle-body {
+    from { transform: translateY(0); }
+    to { transform: translateY(var(--p-size)); }
+}
+
+/* WALK: Alternância de pernas */
+.character.walk .leg-l { animation: walk-cycle 0.6s infinite; }
+.character.walk .leg-r { animation: walk-cycle 0.6s infinite reverse; }
+@keyframes walk-cycle {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(calc(var(--p-size) * -1)); }
+}
+.character.walk .upper-part { animation: idle-body 0.3s infinite alternate; }
+
+/* JUMP */
+.jump .upper-part { transform: translateY(calc(var(--p-size) * -1)); }
+.jump .torso { height: calc(var(--p-size) * 7); }
+.jump .leg { height: calc(var(--p-size) * 2); }
+
+/* CROUCH: Ajustado para as novas proporções */
+.crouch .leg { height: var(--p-size); top: calc(var(--p-size) * 19); }
+.crouch .upper-part { transform: translateY(calc(var(--p-size) * 4)); }
+
+/* --- ANIMAIS --- */
+.animal {
+    position: absolute;
+    z-index: 9;
+    image-rendering: pixelated;
+    transition: filter 0.2s;
+}
+
+.animal-body {
+    position: relative;
+    background: #8D6E63; /* Cor base marrom */
+    border-radius: 2px;
+}
+
+.animal-head {
+    position: absolute;
+    background: inherit;
+}
+
+.animal .eye {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: #000;
+    top: 4px;
+    right: 2px;
+}
+
+.animal .tail {
+    position: absolute;
+    background: inherit;
+}
+
+/* Coelho */
+.rabbit .animal-body {
+    width: 18px;
+    height: 16px;
+    background: #E0E0E0;
+    border-radius: 8px 8px 2px 2px;
+}
+
+.rabbit .animal-head {
+    width: 10px;
+    height: 10px;
+    top: -6px;
+    right: -4px;
+    border-radius: 50%;
+}
+
+.rabbit .eye {
+    width: 2px;
+    height: 2px;
+    top: 3px;
+    background: #FF5252; /* Olhinho vermelho de coelho */
+}
+
+.rabbit .ears {
+    position: absolute;
+    top: -10px;
+    left: 1px;
+    width: 3px;
+    height: 10px;
+    background: inherit;
+    border-radius: 2px;
+    /* Detalhe interno da orelha e segunda orelha */
+    box-shadow: 
+        inset 0 -4px 0 #FFC0CB,
+        5px 1px 0 #E0E0E0,
+        inset 5px 1px 0 #FFC0CB;
+}
+
+.rabbit .tail {
+    width: 6px;
+    height: 6px;
+    background: #FFF;
+    border-radius: 50%;
+    left: -3px;
+    bottom: 4px;
+}
+
+/* Ovelha (Sheep) - Estilo Nuvem Fofinha */
+.sheep .animal-body {
+    width: 32px;
+    height: 24px;
+    background: #FFFFFF;
+    border-radius: 12px;
+    /* Efeito de lã fofinha usando sombras */
+    box-shadow: 
+        0 -4px 0 #F5F5F5,
+        4px -2px 0 #FFFFFF,
+        -4px -2px 0 #FFFFFF,
+        0 4px 0 #EEEEEE;
+}
+
+/* Camada extra de lã para parecer mais fofinha */
+.sheep .wool-extra {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: #FFFFFF;
+    border-radius: 50%;
+    top: -5px;
+    left: 10px;
+    box-shadow: 8px 2px 0 #FFFFFF, -5px 5px 0 #FFFFFF;
+}
+
+.sheep .animal-head {
+    width: 14px;
+    height: 16px;
+    background: #222222; /* Rostinho preto/escuro */
+    top: 4px;
+    right: -8px;
+    border-radius: 6px;
+}
+
+.sheep .eye {
+    background: #FFFFFF;
+    width: 2px;
+    height: 2px;
+    top: 4px;
+    right: 3px;
+}
+
+.sheep-ears {
+    position: absolute;
+    width: 6px;
+    height: 4px;
+    background: #222222;
+    top: 2px;
+    left: -2px;
+    border-radius: 2px;
+}
+
+.sheep .tail {
+    width: 8px;
+    height: 8px;
+    background: #FFFFFF;
+    border-radius: 50%;
+    left: -4px;
+    top: 6px;
+}
+
+.sheep .a-leg {
+    background: #222222; /* Perninhas escuras */
+    width: 4px;
+    height: 8px;
+}
+
+/* Pernas Animais */
+.animal-legs {
+    display: flex;
+    justify-content: space-around;
+    position: absolute;
+    bottom: -6px;
+    width: 100%;
+}
+
+.a-leg {
+    width: 4px;
+    height: 7px;
+    background: rgba(0,0,0,0.3);
+}
+
+/* Animações Animais */
+.animal.walk .a-leg { animation: animal-walk 0.4s infinite alternate; }
+.animal.run .a-leg { animation: animal-walk 0.2s infinite alternate; }
+@keyframes animal-walk {
+    from { transform: rotate(-20deg); }
+    to { transform: rotate(20deg); }
+}
+
+.animal.dead {
+    transform: rotate(180deg) translateY(10px) !important;
+    filter: grayscale(1) brightness(0.5);
+}
+
+.animal.hit-flash {
+    filter: brightness(2) sepia(1) hue-rotate(-50deg) saturate(5);
+}
+
+/* --- Interface Mobile --- */
+#mobile-ui {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1200;
+    display: none; /* Oculto por padrão, ativado via JS */
+}
+
+/* Mostra apenas em dispositivos com toque ou telas pequenas */
+@media (pointer: coarse), (max-width: 768px) {
+    #mobile-ui { display: block; }
+    #ui, #clock { transform: scale(0.8); transform-origin: top right; }
+    #health-bar { transform: scale(0.8); transform-origin: top left; }
+}
+
+.mobile-btn {
+    pointer-events: auto;
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    color: rgba(80, 80, 80, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 32px;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    font-weight: bold;
+}
+
+.mobile-btn:active {
+    background: rgba(255, 255, 255, 0.5);
+    transform: scale(0.95);
+}
+
+#left-controls {
+    position: absolute;
+    bottom: 30px;
+    left: 20px;
+    display: flex;
+    gap: 15px;
+}
+
+#right-controls {
+    position: absolute;
+    bottom: 30px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 15px;
+}
+
+.right-row {
+    display: flex;
+    gap: 15px;
+}
