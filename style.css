@@ -35,6 +35,8 @@ body {
     border-radius: 8px;
     max-width: 500px;
     width: 90%;
+    max-height: 90vh; /* Limita a altura do menu para não sair da tela */
+    overflow: hidden; /* Esconde a barra de rolagem principal */
 }
 
 .menu-screen.active { display: flex; }
@@ -61,6 +63,25 @@ body {
     grid-template-columns: repeat(5, 1fr);
     gap: 10px;
     margin-bottom: 10px;
+}
+
+/* Área de opções rolável */
+.scrollable-options {
+    flex-grow: 1; /* Permite que esta div ocupe o espaço restante */
+    overflow-y: auto; /* Torna esta seção rolável */
+    width: 100%; /* Garante que ocupe a largura total */
+    padding-right: 15px; /* Adiciona um padding para compensar a barra de rolagem oculta */
+    box-sizing: border-box;
+    /* Esconder barra de rolagem para Webkit (Chrome, Safari) */
+}
+
+/* Esconder barra de rolagem para Webkit (Chrome, Safari) */
+.scrollable-options::-webkit-scrollbar {
+    display: none;
+}
+/* Esconder barra de rolagem para Firefox */
+.scrollable-options {
+    scrollbar-width: none;
 }
 
 .color-sq {
@@ -90,6 +111,7 @@ body {
     border: 2px solid #333;
     margin-bottom: 20px;
     display: flex;
+    flex-shrink: 0; /* Impede que o preview encolha */
     justify-content: center;
     align-items: center;
 }
@@ -118,11 +140,9 @@ body {
 }
 
 /* --- Sistema de Inventário --- */
-#inventory-overlay {
+.inventory-overlay {
     position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
+    top: 100px;
     background: rgba(20, 20, 20, 0.95);
     border: 4px solid #444;
     padding: 20px;
@@ -131,9 +151,13 @@ body {
     align-items: center;
     z-index: 1500;
     border-radius: 8px;
+    width: 300px;
 }
 
-#inventory-overlay.active { display: flex; }
+#inventory-overlay-1 { left: 20px; }
+#inventory-overlay-2 { right: 20px; }
+
+.inventory-overlay.active { display: flex; }
 
 .inventory-tabs {
     display: flex;
@@ -222,11 +246,10 @@ body {
 .slot-count { position: absolute; bottom: 2px; right: 5px; font-size: 12px; font-weight: bold; }
 
 /* Tela de Morte */
-#death-screen {
+.death-screen {
     position: absolute;
     top: 0;
-    left: 0;
-    width: 100%;
+    width: 100%; /* No single player */
     height: 100%;
     background: rgba(50, 50, 50, 0.8);
     display: none;
@@ -237,15 +260,22 @@ body {
     color: white;
 }
 
+#death-screen-1, #death-screen-2 { left: 0; width: 100%; }
+
 .game-over-active #game-container {
     filter: grayscale(1) brightness(0.7);
 }
 
 #game-container {
-    position: relative;
-    width: 100vw;
-    height: 100vh;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
     overflow: hidden;
+    background: #000;
+    transform-origin: top left;
+    image-rendering: pixelated;
 }
 
 canvas {
@@ -267,7 +297,7 @@ canvas {
 
 #clock {
     position: absolute;
-    top: 20px;
+    top: 60px;
     right: 20px;
     color: #FFEB3B;
     background: rgba(0, 0, 0, 0.7);
@@ -278,15 +308,17 @@ canvas {
     text-shadow: 2px 2px 0px #000;
 }
 
-/* --- Sistema de Vida (Corações) --- */
-#health-bar {
+/* --- Sistema de Vida Split --- */
+.health-bar {
     position: absolute;
     top: 20px;
-    left: 20px;
     display: flex;
     gap: 5px;
     z-index: 100;
 }
+
+#health-bar-1 { left: 20px; }
+#health-bar-2 { right: 20px; }
 
 .heart {
     width: 24px;
@@ -316,6 +348,10 @@ canvas {
     --h-torso: 8;
     --h-legs: 8;
     --h-arms: 10;
+    --w-torso: 8;
+    --x-torso: 2;
+    --x-arm-r: 8;
+    --x-hand: 9;
 }
 
 .character {
@@ -326,6 +362,19 @@ canvas {
     image-rendering: pixelated;
     will-change: top, left;
     filter: brightness(var(--brightness, 1));
+}
+
+/* Efeito de Congelamento */
+.character.frozen, .animal.frozen {
+    filter: brightness(1.3) contrast(1.1) saturate(0.2) sepia(1) hue-rotate(175deg) !important;
+    animation: none !important;
+    transition: none !important;
+    pointer-events: none;
+}
+
+/* Previne bug visual ao bater em algo congelado */
+.character.frozen.hit-flash, .animal.frozen.hit-flash {
+    filter: brightness(2) !important; /* Apenas brilho, sem rotação de cor pesada */
 }
 
 .upper-part {
@@ -359,10 +408,10 @@ canvas {
 
 .torso {
     position: absolute;
-    width: calc(var(--p-size) * 8);
+    width: calc(var(--p-size) * var(--w-torso));
     height: calc(var(--p-size) * var(--h-torso));
     background: var(--color-shirt);
-    left: calc(var(--p-size) * 2);
+    left: calc(var(--p-size) * var(--x-torso));
     top: calc(var(--p-size) * 7); /* Posição abaixo da cabeça */
     position: relative; /* Para posicionar os braços */
 }
@@ -382,7 +431,7 @@ canvas {
 }
 
 .torso::after { /* Braço direito */
-    left: calc(var(--p-size) * 8);
+    left: calc(var(--p-size) * var(--x-arm-r));
 }
 
 /* Braço levantado ao equipar item */
@@ -403,6 +452,73 @@ canvas {
     background-image: radial-gradient(circle at 20% 30%, rgba(139, 0, 0, 0.8) 2px, transparent 2px),
                       radial-gradient(circle at 70% 60%, rgba(139, 0, 0, 0.8) 3px, transparent 3px),
                       radial-gradient(circle at 40% 10%, rgba(139, 0, 0, 0.8) 2px, transparent 2px);
+}
+
+/* --- ESTILO DE BRUXA / VASSOURA --- */
+.character.witch .head::before { /* Chapéu de Bruxa */
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    left: calc(var(--p-size) * -1);
+    width: calc(var(--p-size) * 8);
+    height: calc(var(--p-size) * 2);
+    background: #000;
+    border-bottom: 2px solid #4A148C;
+}
+
+.character.witch .head::after { /* Ponta do Chapéu e Nariz */
+    content: '';
+    position: absolute;
+    top: calc(var(--p-size) * -7);
+    left: calc(var(--p-size) * 1);
+    width: 0;
+    height: 0;
+    border-left: calc(var(--p-size) * 2) solid transparent;
+    border-right: calc(var(--p-size) * 2) solid transparent;
+    border-bottom: calc(var(--p-size) * 5) solid #000;
+}
+
+/* Nariz pontudo (reaproveitando o DOM da head) */
+.character.witch .head {
+    overflow: visible;
+    box-shadow: calc(var(--p-size) * 4) calc(var(--p-size) * 2) 0 -1px #000; /* Simula um nariz */
+}
+
+
+/* Vassoura */
+.character .broom {
+    position: absolute;
+    width: calc(var(--p-size) * 20);
+    height: calc(var(--p-size) * 1);
+    background: #5D4037;
+    bottom: calc(var(--p-size) * -1);
+    left: calc(var(--p-size) * -4);
+    z-index: -1;
+}
+.character .broom::after { /* Cerdas da vassoura */
+    content: '';
+    position: absolute;
+    left: 0;
+    top: calc(var(--p-size) * -2);
+    width: calc(var(--p-size) * 6);
+    height: calc(var(--p-size) * 5);
+    background: #FBC02D;
+    clip-path: polygon(0 20%, 100% 0, 100% 100%, 0 80%);
+}
+
+/* Braço estendido para magia */
+.witch.punching .torso::after {
+    transform: rotate(-90deg) !important;
+    transform-origin: top left;
+}
+
+/* Ajuste de camadas para parecer montado na vassoura */
+.character.flying .leg-r {
+    z-index: 6; /* Fica na frente da vassoura e do torso */
+}
+
+.character:not(.flying) .broom {
+    display: none;
 }
 
 /* Animação de Soco */
@@ -437,7 +553,7 @@ canvas {
 .hand-item-canvas {
     position: absolute;
     /* Centralizado no braço direito (o braço está em left: 8px, largura 2px, então centro é 9px) */
-    left: calc(var(--p-size) * 9);
+    left: calc(var(--p-size) * var(--x-hand));
     /* O topo do canvas é ajustado para que o FUNDO da matriz (pixel 16) encontre a MÃO (altura h-arms) */
     top: calc(var(--p-size) * (var(--h-arms) - 16));
     pointer-events: none;
@@ -462,6 +578,12 @@ canvas {
 /* Efeito de Dano (Filtro Vermelho) - Reforçado */
 .hit-flash {
     filter: brightness(1.5) sepia(1) hue-rotate(-50deg) saturate(10) !important;
+}
+
+/* Efeito de Envenenamento individual */
+.character.poisoned {
+    filter: blur(1.5px) brightness(0.8) !important;
+    --color-skin: #4CAF50 !important;
 }
 
 /* Animação de Morte */
@@ -510,19 +632,40 @@ canvas {
 .hair-short { height: calc(var(--p-size) * 2); }
 /* Novos Masculinos */
 .hair-flat { height: calc(var(--p-size) * 3); top: calc(var(--p-size) * -3); width: 100%; border-radius: 0; }
-.hair-military { height: var(--p-size); top: calc(var(--p-size) * -1); width: 100%; }
+.hair-military { height: var(--p-size); top: calc(var(--p-size) * -1); width: 100%; border-radius: 2px; }
 
 /* Novos Masculinos */
 .hair-undercut { width: 80%; left: 10%; height: calc(var(--p-size) * 2); top: calc(var(--p-size) * -2); }
 .hair-pompadour { height: calc(var(--p-size) * 4); top: calc(var(--p-size) * -4); border-radius: 5px 5px 0 0; }
 .hair-slicked { height: var(--p-size); top: calc(var(--p-size) * -1); width: 110%; left: -5%; }
 .hair-surfer { width: 120%; left: -10%; height: calc(var(--p-size) * 4); clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 85% 85%, 70% 100%, 50% 80%, 30% 100%, 0% 85%); }
-.hair-dreads { height: var(--p-size); box-shadow: 0 calc(var(--p-size) * 2) 0 var(--color-hair), 0 calc(var(--p-size) * 4) 0 var(--color-hair); }
+.hair-dreads {
+    height: calc(var(--p-size) * 2); /* Short cap on top */
+    top: calc(var(--p-size) * -2);
+}
+.hair-dreads::before, .hair-dreads::after {
+    content: '';
+    position: absolute;
+    width: calc(var(--p-size) * 2); /* Width of a dread */
+    height: calc(var(--p-size) * 6); /* Length of a dread */
+    background: var(--color-hair);
+    top: calc(var(--p-size) * 2); /* Start below the main hair div */
+    border-radius: calc(var(--p-size) * 1); /* Rounded ends */
+}
+.hair-dreads::before { left: calc(var(--p-size) * -1); } /* Position to the left side */
+.hair-dreads::after { right: calc(var(--p-size) * -1); } /* Position to the right side */
+
 .hair-topknot::after { content: ''; position: absolute; top: calc(var(--p-size) * -3); left: 25%; width: 50%; height: calc(var(--p-size) * 3); background: inherit; border-radius: 50%; }
 .hair-buzz { opacity: 0.6; height: calc(var(--p-size) * 1); top: calc(var(--p-size) * -1); }
 .hair-shaggy { width: 130%; left: -15%; height: calc(var(--p-size) * 5); clip-path: polygon(10% 0%, 90% 0%, 100% 100%, 0% 100%); }
-.hair-mullet::after { content: ''; position: absolute; top: 100%; left: 0; width: 100%; height: calc(var(--p-size) * 6); background: inherit; }
-.hair-monk { background: transparent !important; border: calc(var(--p-size) * 1) solid var(--color-hair); border-top: none; height: calc(var(--p-size) * 5); }
+.hair-mullet {
+    height: calc(var(--p-size) * 2); /* Short top */
+    top: calc(var(--p-size) * -2);
+}
+.hair-mullet::after {
+    content: ''; position: absolute; top: calc(var(--p-size) * 2); left: calc(var(--p-size) * 2); width: calc(var(--p-size) * 2); height: calc(var(--p-size) * 6); background: inherit; border-radius: calc(var(--p-size) * 1);
+}
+.hair-monk { background: transparent !important; border: calc(var(--p-size) * 1) solid var(--color-hair); border-top: none; height: calc(var(--p-size) * 2); top: calc(var(--p-size) * 0); border-radius: 0 0 50% 50%; width: 100%; left: 0; }
 
 /* Novos Femininos */
 .hair-pixie { height: calc(var(--p-size) * 2); border-radius: 50% 50% 0 0; }
@@ -618,21 +761,11 @@ canvas {
 
 .character.female .torso {
     background: var(--color-dress);
-    width: calc(var(--p-size) * 10); /* Vestido mais largo */
-    height: calc(var(--p-size) * (var(--h-torso) + 4)); /* Camisa mais comprida (vestido) */
-    left: calc(var(--p-size) * 1);
+    height: calc(var(--p-size) * (var(--h-torso) + 3)); /* Vestido um pouco mais longo que a camisa */
 }
 
 .character.female .upper-part {
     z-index: 5; /* Garante que o vestido sobreponha as pernas */
-}
-
-.character.female .torso::after {
-    left: calc(var(--p-size) * 10); /* Ajusta braço para torso largo */
-}
-
-.character.female .hand-item-canvas {
-    left: calc(var(--p-size) * 11); /* Ajusta item para braço largo */
 }
 
 /* Padrões de Vestido */
@@ -704,10 +837,8 @@ canvas {
 }
 .character.walk .upper-part { animation: idle-body 0.3s infinite alternate; }
 
-/* JUMP */
-.jump .upper-part { transform: translateY(calc(var(--p-size) * -1)); }
-.jump .torso { height: calc(var(--p-size) * 7); }
-.jump .leg { height: calc(var(--p-size) * 2); }
+/* JUMP: Removida a deformação para manter as proporções normais do personagem */
+.jump .upper-part { transform: none; }
 
 /* CROUCH: Ajustado para as novas proporções */
 .crouch .leg { height: var(--p-size); top: calc(var(--p-size) * 19); }
@@ -750,7 +881,7 @@ canvas {
 .rabbit .animal-body {
     width: 18px;
     height: 16px;
-    background: #E0E0E0;
+    background: var(--animal-color, #E0E0E0);
     border-radius: 8px 8px 2px 2px;
 }
 
@@ -780,8 +911,22 @@ canvas {
     /* Detalhe interno da orelha e segunda orelha */
     box-shadow: 
         inset 0 -4px 0 #FFC0CB,
-        5px 1px 0 #E0E0E0,
+        5px 1px 0 var(--animal-color, #E0E0E0),
         inset 5px 1px 0 #FFC0CB;
+}
+
+/* Padrões de pelagem para coelhos */
+.rabbit.spots .animal-body {
+    background-image: 
+        radial-gradient(circle at 30% 30%, rgba(0,0,0,0.15) 3px, transparent 0),
+        radial-gradient(circle at 70% 60%, rgba(0,0,0,0.15) 4px, transparent 0);
+}
+
+.rabbit.stained .animal-body {
+    background-image: 
+        linear-gradient(45deg, rgba(0,0,0,0.1) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(0,0,0,0.1) 25%, transparent 25%);
+    background-size: 8px 8px;
 }
 
 .rabbit .tail {
@@ -855,11 +1000,87 @@ canvas {
     top: 6px;
 }
 
-.sheep .a-leg {
-    background: #222222; /* Perninhas escuras */
-    width: 4px;
+/* --- VACA E TOURO --- */
+.cow .animal-body, .bull .animal-body {
+    width: 42px;
+    height: 32px;
+    background: var(--animal-color, #f5f5f5);
+    border-radius: 6px;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.1);
+}
+
+.cow.spots .animal-body, .bull.spots .animal-body {
+    background-image: 
+        radial-gradient(circle at 20% 30%, var(--spot-color, #333) 6px, transparent 6px),
+        radial-gradient(circle at 70% 60%, var(--spot-color, #333) 8px, transparent 8px),
+        radial-gradient(circle at 45% 15%, var(--spot-color, #333) 5px, transparent 5px);
+}
+
+.cow .animal-head, .bull .animal-head {
+    width: 16px;
+    height: 18px;
+    top: 2px;
+    right: -10px;
+    border-radius: 4px;
+    background: inherit;
+}
+
+.cow .cow-ears, .bull .cow-ears {
+    position: absolute;
+    width: 6px;
+    height: 3px;
+    background: inherit;
+    top: 4px;
+    left: -3px;
+    border-radius: 2px;
+}
+
+.cow .snout, .bull .snout {
+    position: absolute;
+    bottom: 2px;
+    right: -2px;
+    width: 10px;
+    height: 7px;
+    background: #FFC0CB; /* Rosa para o focinho */
+    border-radius: 3px;
+}
+
+.bull .horns {
+    position: absolute;
+    top: -7px; /* No topo da cabeça */
+    left: 2px;
+    width: 12px;
     height: 8px;
 }
+
+.bull .horns::before, .bull .horns::after {
+    content: '';
+    position: absolute;
+    width: 3px;
+    height: 10px;
+    background: #E0E0E0;
+    border-radius: 2px;
+}
+
+.bull .horns::before { left: 0; transform: rotate(-30deg); }
+.bull .horns::after { right: 0; transform: rotate(30deg); }
+
+.cow .tail, .bull .tail {
+    width: 2px;
+    height: 12px;
+    background: inherit;
+    left: -2px;
+    top: 4px;
+    transform: rotate(10deg);
+}
+
+.sheep .a-leg {
+    background: #111;
+    width: 4px;
+    height: 11px;
+}
+
+.sheep .animal-legs { bottom: -11px; }
 
 /* Pernas Animais */
 .animal-legs {
@@ -872,8 +1093,27 @@ canvas {
 
 .a-leg {
     width: 4px;
-    height: 7px;
-    background: rgba(0,0,0,0.3);
+    height: 10px;
+    background: var(--animal-color, rgba(0,0,0,0.3));
+    position: relative;
+}
+
+/* Cascos para Vacas e Touros */
+.cow .a-leg, .bull .a-leg {
+    width: 6px;
+    height: 13px;
+}
+
+.cow .animal-legs, .bull .animal-legs { bottom: -13px; }
+
+.cow .a-leg::after, .bull .a-leg::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: #222; /* Cor do casco */
 }
 
 /* Animações Animais */
@@ -890,7 +1130,7 @@ canvas {
 }
 
 .animal.hit-flash {
-    filter: brightness(2) sepia(1) hue-rotate(-50deg) saturate(5);
+    filter: brightness(1.5) sepia(1) hue-rotate(-50deg) saturate(10) !important;
 }
 
 /* --- Interface Mobile --- */
@@ -955,4 +1195,133 @@ canvas {
 .right-row {
     display: flex;
     gap: 15px;
+}
+
+/* --- SISTEMA DE PEDRAS E GOLEMS --- */
+.rock {
+    position: absolute;
+    z-index: 9;
+    image-rendering: pixelated;
+    /* Sombra projetada + Filtro de brilho para respeitar a noite */
+    filter: brightness(var(--brightness, 1)) drop-shadow(0 3px 0 rgba(0,0,0,0.4));
+}
+
+.rock.facing-left {
+    transform: scaleX(-1);
+}
+
+.rock-body {
+    position: relative;
+    z-index: 2;
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.rock-visual {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    box-shadow: inset -8px -8px 0 rgba(0,0,0,0.15);
+    z-index: 1;
+}
+
+/* O corpo da pedra levanta quando o golem está ativo */
+.rock.golem-active .rock-body {
+    transform: translateY(-18px);
+    animation: golem-shake 0.5s infinite alternate;
+}
+
+.rock.golem-active .golem-limb {
+    display: block;
+}
+
+@keyframes golem-shake {
+    from { transform: translateY(-18px) rotate(-1deg); }
+    to { transform: translateY(-20px) rotate(1deg); }
+}
+
+.golem-limb {
+    position: absolute;
+    background: #333;
+    display: none;
+    image-rendering: pixelated;
+}
+
+/* Braços - Agora brotam externamente nas laterais superiores (ombros) */
+.golem-arm-l { width: 6px; height: 28px; left: 2px; top: 10%; transform-origin: top center; z-index: -1; }
+.golem-arm-r { width: 6px; height: 28px; right: 2px; top: 10%; transform-origin: top center; z-index: 3; }
+
+/* Pernas - Centralizadas na base inferior */
+.golem-leg-l, .golem-leg-r { 
+    width: 6px; 
+    height: 18px; 
+    bottom: -5px; 
+    z-index: 1; 
+}
+.golem-leg-l { left: calc(50% - 7px); }
+.golem-leg-r { left: calc(50% + 1px); }
+
+/* Animação de balanço de braço (diferente das pernas) */
+@keyframes golem-arm-swing {
+    from { transform: rotate(20deg); }
+    to { transform: rotate(-40deg); }
+}
+
+@keyframes golem-arm-swing-r {
+    from { transform: rotate(-20deg); }
+    to { transform: rotate(40deg); }
+}
+
+/* Pés - Aplicar APENAS nas pernas, braços não têm pés! */
+.golem-leg-l::after, 
+.golem-leg-r::after {
+    content: '';
+    position: absolute;
+    bottom: 0; width: 9px; height: 3px; background: #222;
+}
+
+/* Animação de caminhada adaptada dos NPCs */
+.rock.golem-walk .golem-leg-l { animation: walk-cycle 0.5s infinite;  }
+.rock.golem-walk .golem-leg-r { animation: walk-cycle 0.5s infinite reverse; }
+.rock.golem-walk .golem-arm-l { animation: golem-arm-swing 0.6s infinite alternate ease-in-out; }
+.rock.golem-walk .golem-arm-r { animation: golem-arm-swing-r 0.6s infinite alternate ease-in-out; }
+
+.rock-texture {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    /* Textura de ruído e rachaduras */
+    background-image: 
+        radial-gradient(circle at 30% 30%, rgba(255,255,255,0.1) 2px, transparent 0),
+        radial-gradient(circle at 70% 60%, rgba(0,0,0,0.1) 3px, transparent 0),
+        linear-gradient(135deg, rgba(0,0,0,0.05) 25%, transparent 25%);
+    background-size: 15px 15px, 20px 20px, 10px 10px;
+    pointer-events: none;
+}
+
+/* --- Efeito de Envenenamento (Carne Podre) --- */
+#poison-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 255, 0, 0);
+    pointer-events: none;
+    z-index: 3000;
+    display: none;
+}
+
+#poison-overlay.active {
+    display: block;
+    animation: poison-pulse 2s infinite alternate ease-in-out;
+}
+
+@keyframes poison-pulse {
+    0% { background: rgba(0, 100, 0, 0.1); }
+    50% { background: rgba(0, 200, 0, 0.3); }
+    100% { background: rgba(0, 100, 0, 0.1); }
+}
+
+.poison-blur {
+    filter: blur(4px) !important;
 }
